@@ -9,4 +9,6 @@
 export interface GithubConnectStatus {
   connected: boolean;
   username?: string | null;
+  avatar_url?: string | null;
+  hasOAuthApp: boolean;
 }

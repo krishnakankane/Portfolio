@@ -107,7 +107,7 @@ export function useHealthCheck<
 }
 
 /**
- * Returns GitHub user profile and top repositories
+ * Returns GitHub user profile, top repositories, and contribution activity
  * @summary Get GitHub profile and repos
  */
 export const getGetGithubUrl = (params?: GetGithubParams) => {
@@ -202,11 +202,11 @@ export function useGetGithub<
 }
 
 /**
- * Returns whether GitHub is connected and who the connected user is
- * @summary Check GitHub connect status
+ * Returns whether GitHub OAuth is connected and the authenticated username
+ * @summary Check GitHub OAuth connection status
  */
 export const getGetGithubConnectStatusUrl = () => {
-  return `/api/github/connect`;
+  return `/api/github/connect/status`;
 };
 
 export const getGithubConnectStatus = async (
@@ -219,7 +219,7 @@ export const getGithubConnectStatus = async (
 };
 
 export const getGetGithubConnectStatusQueryKey = () => {
-  return [`/api/github/connect`] as const;
+  return [`/api/github/connect/status`] as const;
 };
 
 export const getGetGithubConnectStatusQueryOptions = <
@@ -255,7 +255,7 @@ export type GetGithubConnectStatusQueryResult = NonNullable<
 export type GetGithubConnectStatusQueryError = ErrorType<unknown>;
 
 /**
- * @summary Check GitHub connect status
+ * @summary Check GitHub OAuth connection status
  */
 
 export function useGetGithubConnectStatus<

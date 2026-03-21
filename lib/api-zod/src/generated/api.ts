@@ -16,7 +16,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Returns GitHub user profile and top repositories
+ * Returns GitHub user profile, top repositories, and contribution activity
  * @summary Get GitHub profile and repos
  */
 export const getGithubQueryUsernameDefault = `torvalds`;
@@ -65,10 +65,12 @@ export const GetGithubResponse = zod.object({
 });
 
 /**
- * Returns whether GitHub is connected and who the connected user is
- * @summary Check GitHub connect status
+ * Returns whether GitHub OAuth is connected and the authenticated username
+ * @summary Check GitHub OAuth connection status
  */
 export const GetGithubConnectStatusResponse = zod.object({
   connected: zod.boolean(),
   username: zod.string().nullish(),
+  avatar_url: zod.string().nullish(),
+  hasOAuthApp: zod.boolean(),
 });

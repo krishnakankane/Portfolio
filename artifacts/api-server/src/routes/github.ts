@@ -1,27 +1,27 @@
-import { Router, type IRouter } from "express";
-import {
-  GetGithubResponse,
-  GetGithubQueryParams,
-  GetGithubConnectStatusResponse,
-} from "@workspace/api-zod";
+import { Router, type IRouter, type Request, type Response } from "express";
+import { GetGithubResponse, GetGithubQueryParams, GetGithubConnectStatusResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 const GITHUB_API_BASE = "https://api.github.com";
 
-function getGitHubHeaders(): Record<string, string> {
+const oauthSessions = new Map<string, { token: string; username: string; avatarUrl: string }>();
+
+function getAuthHeaders(token?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "portfolio-app/1.0",
   };
-  if (process.env["GITHUB_TOKEN"]) {
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  } else if (process.env["GITHUB_TOKEN"]) {
     headers["Authorization"] = `Bearer ${process.env["GITHUB_TOKEN"]}`;
   }
   return headers;
 }
 
-async function githubFetch(path: string): Promise<unknown> {
+async function githubFetch(path: string, token?: string): Promise<unknown> {
   const res = await fetch(`${GITHUB_API_BASE}${path}`, {
-    headers: getGitHubHeaders(),
+    headers: getAuthHeaders(token),
   });
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status}: ${res.statusText}`);
@@ -29,48 +29,163 @@ async function githubFetch(path: string): Promise<unknown> {
   return res.json();
 }
 
-function generateContributionDays(): Array<{ date: string; count: number; level: number }> {
-  const days: Array<{ date: string; count: number; level: number }> = [];
-  const today = new Date();
-  for (let i = 364; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const count = Math.random() < 0.3 ? 0 : Math.floor(Math.random() * 10);
-    let level = 0;
-    if (count > 0) level = 1;
-    if (count > 3) level = 2;
-    if (count > 6) level = 3;
-    if (count > 8) level = 4;
-    days.push({
-      date: d.toISOString().split("T")[0]!,
-      count,
-      level,
-    });
+async function getRealContributions(username: string, token?: string): Promise<Array<{ date: string; count: number; level: number }>> {
+  try {
+    const since = new Date();
+    since.setFullYear(since.getFullYear() - 1);
+    const sinceStr = since.toISOString();
+
+    const events = await githubFetch(
+      `/users/${username}/events/public?per_page=100`,
+      token
+    ) as Array<Record<string, unknown>>;
+
+    const countsByDate: Record<string, number> = {};
+    for (const event of events) {
+      const createdAt = event["created_at"] as string;
+      if (!createdAt) continue;
+      const date = createdAt.split("T")[0]!;
+      if (date >= sinceStr.split("T")[0]!) {
+        countsByDate[date] = (countsByDate[date] ?? 0) + 1;
+      }
+    }
+
+    const days: Array<{ date: string; count: number; level: number }> = [];
+    const today = new Date();
+    for (let i = 364; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const dateStr = d.toISOString().split("T")[0]!;
+      const count = countsByDate[dateStr] ?? 0;
+      let level = 0;
+      if (count >= 1) level = 1;
+      if (count >= 3) level = 2;
+      if (count >= 6) level = 3;
+      if (count >= 10) level = 4;
+      days.push({ date: dateStr, count, level });
+    }
+    return days;
+  } catch {
+    const days: Array<{ date: string; count: number; level: number }> = [];
+    const today = new Date();
+    for (let i = 364; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      days.push({ date: d.toISOString().split("T")[0]!, count: 0, level: 0 });
+    }
+    return days;
   }
-  return days;
 }
 
-router.get("/github/connect", (_req, res) => {
-  const connected = !!process.env["GITHUB_TOKEN"];
+router.get("/github/connect/status", (req: Request, res: Response) => {
+  const sessionId = req.cookies?.["gh_session"] as string | undefined;
+  const session = sessionId ? oauthSessions.get(sessionId) : undefined;
+
+  const hasOAuthApp = !!(process.env["GITHUB_CLIENT_ID"] && process.env["GITHUB_CLIENT_SECRET"]);
+
   const data = GetGithubConnectStatusResponse.parse({
-    connected,
-    username: connected ? "connected-user" : null,
+    connected: !!session,
+    username: session?.username ?? null,
+    avatar_url: session?.avatarUrl ?? null,
+    hasOAuthApp,
   });
   res.json(data);
 });
 
-router.get("/github", async (req, res) => {
+router.get("/github/connect/start", (req: Request, res: Response) => {
+  const clientId = process.env["GITHUB_CLIENT_ID"];
+  if (!clientId) {
+    res.status(400).json({ error: "oauth_not_configured", message: "GITHUB_CLIENT_ID is not set. Please configure a GitHub OAuth App." });
+    return;
+  }
+
+  const state = Math.random().toString(36).slice(2);
+  const domains = process.env["REPLIT_DOMAINS"]?.split(",")[0] ?? req.headers["host"];
+  const callbackUrl = `https://${domains}/api/github/connect/callback`;
+  const authUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(callbackUrl)}&scope=read:user,public_repo&state=${state}`;
+  res.redirect(authUrl);
+});
+
+router.get("/github/connect/callback", async (req: Request, res: Response) => {
+  const { code } = req.query;
+  const clientId = process.env["GITHUB_CLIENT_ID"];
+  const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
+
+  if (!clientId || !clientSecret) {
+    res.status(400).send("GitHub OAuth not configured.");
+    return;
+  }
+
+  if (!code || typeof code !== "string") {
+    res.status(400).send("Missing authorization code.");
+    return;
+  }
+
+  try {
+    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code }),
+    });
+
+    const tokenData = await tokenRes.json() as Record<string, unknown>;
+    const accessToken = tokenData["access_token"] as string;
+
+    if (!accessToken) {
+      req.log.error({ tokenData }, "GitHub OAuth token exchange failed");
+      res.status(400).send("Failed to obtain access token.");
+      return;
+    }
+
+    const userRaw = await githubFetch("/user", accessToken) as Record<string, unknown>;
+    const username = userRaw["login"] as string;
+    const avatarUrl = userRaw["avatar_url"] as string;
+
+    const sessionId = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    oauthSessions.set(sessionId, { token: accessToken, username, avatarUrl });
+
+    res.setHeader("Set-Cookie", `gh_session=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`);
+    res.redirect("/#github");
+  } catch (err) {
+    req.log.error({ err }, "GitHub OAuth callback failed");
+    res.status(500).send("OAuth callback error.");
+  }
+});
+
+router.get("/github/connect/disconnect", (req: Request, res: Response) => {
+  const sessionId = req.cookies?.["gh_session"] as string | undefined;
+  if (sessionId) {
+    oauthSessions.delete(sessionId);
+  }
+  res.setHeader("Set-Cookie", "gh_session=; Path=/; HttpOnly; Max-Age=0");
+  res.json({ success: true });
+});
+
+router.get("/github", async (req: Request, res: Response) => {
   try {
     const parsed = GetGithubQueryParams.safeParse(req.query);
-    const username = parsed.success ? (parsed.data.username ?? "torvalds") : "torvalds";
+    const sessionId = req.cookies?.["gh_session"] as string | undefined;
+    const session = sessionId ? oauthSessions.get(sessionId) : undefined;
+    const token = session?.token;
 
-    const [profileRaw, reposRaw] = await Promise.all([
-      githubFetch(`/users/${username}`),
-      githubFetch(`/users/${username}/repos?sort=updated&per_page=8&type=public`),
+    let username: string;
+    if (session?.username) {
+      username = session.username;
+    } else {
+      username = parsed.success ? (parsed.data.username ?? "torvalds") : "torvalds";
+    }
+
+    const [profileRaw, reposRaw, contributions] = await Promise.all([
+      githubFetch(`/users/${username}`, token),
+      githubFetch(`/users/${username}/repos?sort=updated&per_page=8&type=public`, token),
+      getRealContributions(username, token),
     ]);
 
-    const profile = (profileRaw as Record<string, unknown>);
-    const reposArray = (reposRaw as unknown[]);
+    const profile = profileRaw as Record<string, unknown>;
+    const reposArray = reposRaw as unknown[];
 
     const repos = reposArray.map((r) => {
       const repo = r as Record<string, unknown>;
@@ -105,7 +220,7 @@ router.get("/github", async (req, res) => {
         created_at: profile["created_at"],
       },
       repos,
-      contributions: generateContributionDays(),
+      contributions,
     });
 
     res.json(data);

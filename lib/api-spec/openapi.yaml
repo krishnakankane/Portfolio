@@ -31,7 +31,7 @@ paths:
       operationId: getGithub
       tags: [github]
       summary: Get GitHub profile and repos
-      description: Returns GitHub user profile and top repositories
+      description: Returns GitHub user profile, top repositories, and contribution activity
       parameters:
         - name: username
           in: query
@@ -52,12 +52,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
-  /github/connect:
+  /github/connect/status:
     get:
       operationId: getGithubConnectStatus
       tags: [github]
-      summary: Check GitHub connect status
-      description: Returns whether GitHub is connected and who the connected user is
+      summary: Check GitHub OAuth connection status
+      description: Returns whether GitHub OAuth is connected and the authenticated username
       responses:
         "200":
           description: Connection status
@@ -82,8 +82,14 @@ components:
         username:
           type: string
           nullable: true
+        avatar_url:
+          type: string
+          nullable: true
+        hasOAuthApp:
+          type: boolean
       required:
         - connected
+        - hasOAuthApp
     GithubData:
       type: object
       properties:

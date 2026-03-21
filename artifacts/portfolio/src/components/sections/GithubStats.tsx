@@ -89,17 +89,10 @@ export function GithubStats() {
     data: connectStatus,
     isLoading: connectLoading,
     refetch: refetchStatus,
-  } = useGetGithubConnectStatus({
-    query: { refetchInterval: 0 },
-  });
+  } = useGetGithubConnectStatus();
 
   const { data, isLoading, isError, refetch } = useGetGithub(
-    { username: connectStatus?.connected ? undefined : username },
-    {
-      query: {
-        refetchOnMount: true,
-      },
-    }
+    { username: connectStatus?.connected ? undefined : username }
   );
 
   const handleConnectGitHub = () => {

@@ -1,10 +1,27 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { randomBytes } from "crypto";
 import { GetGithubResponse, GetGithubQueryParams, GetGithubConnectStatusResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 const GITHUB_API_BASE = "https://api.github.com";
 
 const oauthSessions = new Map<string, { token: string; username: string; avatarUrl: string }>();
+const pendingStates = new Map<string, { createdAt: number }>();
+
+const STATE_TTL_MS = 10 * 60 * 1000;
+
+function generateSecureToken(bytes = 32): string {
+  return randomBytes(bytes).toString("hex");
+}
+
+function cleanExpiredStates(): void {
+  const now = Date.now();
+  for (const [state, meta] of pendingStates) {
+    if (now - meta.createdAt > STATE_TTL_MS) {
+      pendingStates.delete(state);
+    }
+  }
+}
 
 function getAuthHeaders(token?: string): Record<string, string> {
   const headers: Record<string, string> = {
@@ -33,7 +50,7 @@ async function getRealContributions(username: string, token?: string): Promise<A
   try {
     const since = new Date();
     since.setFullYear(since.getFullYear() - 1);
-    const sinceStr = since.toISOString();
+    const sinceStr = since.toISOString().split("T")[0]!;
 
     const events = await githubFetch(
       `/users/${username}/events/public?per_page=100`,
@@ -45,7 +62,7 @@ async function getRealContributions(username: string, token?: string): Promise<A
       const createdAt = event["created_at"] as string;
       if (!createdAt) continue;
       const date = createdAt.split("T")[0]!;
-      if (date >= sinceStr.split("T")[0]!) {
+      if (date >= sinceStr) {
         countsByDate[date] = (countsByDate[date] ?? 0) + 1;
       }
     }
@@ -77,6 +94,14 @@ async function getRealContributions(username: string, token?: string): Promise<A
   }
 }
 
+function isHttps(req: Request): boolean {
+  return (
+    req.secure ||
+    req.headers["x-forwarded-proto"] === "https" ||
+    process.env["NODE_ENV"] === "production"
+  );
+}
+
 router.get("/github/connect/status", (req: Request, res: Response) => {
   const sessionId = req.cookies?.["gh_session"] as string | undefined;
   const session = sessionId ? oauthSessions.get(sessionId) : undefined;
@@ -99,15 +124,18 @@ router.get("/github/connect/start", (req: Request, res: Response) => {
     return;
   }
 
-  const state = Math.random().toString(36).slice(2);
+  cleanExpiredStates();
+  const state = generateSecureToken(24);
+  pendingStates.set(state, { createdAt: Date.now() });
+
   const domains = process.env["REPLIT_DOMAINS"]?.split(",")[0] ?? req.headers["host"];
   const callbackUrl = `https://${domains}/api/github/connect/callback`;
-  const authUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(callbackUrl)}&scope=read:user,public_repo&state=${state}`;
+  const authUrl = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(callbackUrl)}&scope=read:user,public_repo&state=${encodeURIComponent(state)}`;
   res.redirect(authUrl);
 });
 
 router.get("/github/connect/callback", async (req: Request, res: Response) => {
-  const { code } = req.query;
+  const { code, state } = req.query;
   const clientId = process.env["GITHUB_CLIENT_ID"];
   const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
 
@@ -115,6 +143,13 @@ router.get("/github/connect/callback", async (req: Request, res: Response) => {
     res.status(400).send("GitHub OAuth not configured.");
     return;
   }
+
+  if (!state || typeof state !== "string" || !pendingStates.has(state)) {
+    res.status(400).send("Invalid or expired OAuth state. Please try connecting again.");
+    return;
+  }
+
+  pendingStates.delete(state);
 
   if (!code || typeof code !== "string") {
     res.status(400).send("Missing authorization code.");
@@ -144,10 +179,20 @@ router.get("/github/connect/callback", async (req: Request, res: Response) => {
     const username = userRaw["login"] as string;
     const avatarUrl = userRaw["avatar_url"] as string;
 
-    const sessionId = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    const sessionId = generateSecureToken(32);
     oauthSessions.set(sessionId, { token: accessToken, username, avatarUrl });
 
-    res.setHeader("Set-Cookie", `gh_session=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`);
+    const secure = isHttps(req);
+    const cookieParts = [
+      `gh_session=${sessionId}`,
+      "Path=/",
+      "HttpOnly",
+      "SameSite=Lax",
+      "Max-Age=86400",
+    ];
+    if (secure) cookieParts.push("Secure");
+
+    res.setHeader("Set-Cookie", cookieParts.join("; "));
     res.redirect("/#github");
   } catch (err) {
     req.log.error({ err }, "GitHub OAuth callback failed");

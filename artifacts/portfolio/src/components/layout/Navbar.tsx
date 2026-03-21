@@ -59,7 +59,7 @@ export function Navbar() {
           ))}
           <button 
             onClick={() => scrollTo("#contact")}
-            className="px-4 py-2 font-mono text-sm font-medium bg-primary/10 text-primary border border-primary/30 rounded-md hover:bg-primary/20 hover:border-primary hover:shadow-[0_0_15px_rgba(57,211,83,0.3)] transition-all"
+            className="px-4 py-2 font-mono text-sm font-medium bg-primary/10 text-primary border border-primary/30 rounded-md hover:bg-primary/20 hover:border-primary hover:shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all"
           >
             init_contact()
           </button>

@@ -37,11 +37,11 @@ function ContributionGraph({
   });
 
   const levelColors = [
-    "bg-white/5 border border-white/10",
-    "bg-green-900/60",
-    "bg-green-700/70",
-    "bg-green-500/80",
-    "bg-green-400",
+    "bg-white/5 border border-white/8",
+    "bg-indigo-950/80",
+    "bg-indigo-700/65",
+    "bg-indigo-500/80",
+    "bg-indigo-400",
   ];
 
   return (
@@ -132,8 +132,8 @@ export function GithubStats() {
                     className="w-7 h-7 rounded-full border border-border"
                   />
                 )}
-                <span className="flex items-center gap-1.5 text-xs font-mono text-green-400 border border-green-500/30 bg-green-500/10 px-3 py-1.5 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                <span className="flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 bg-primary/10 px-3 py-1.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                   @{connectStatus.username}
                 </span>
                 <button

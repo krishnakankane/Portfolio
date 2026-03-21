@@ -6,7 +6,7 @@ export function Hero() {
     <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
       {/* Background decoration */}
       <div className="absolute top-1/4 -right-1/4 w-1/2 h-1/2 bg-primary/5 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 -left-1/4 w-1/2 h-1/2 bg-blue-500/5 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 -left-1/4 w-1/2 h-1/2 bg-accent/5 rounded-full blur-[120px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -37,7 +37,7 @@ export function Hero() {
             <div className="flex flex-wrap gap-4 pt-4">
               <button 
                 onClick={() => document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-8 py-3 rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 hover:shadow-[0_0_20px_rgba(57,211,83,0.4)] transition-all flex items-center gap-2"
+                className="px-8 py-3 rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] transition-all flex items-center gap-2"
               >
                 <Code2 className="w-5 h-5" />
                 View Projects

@@ -22,7 +22,7 @@ export function Contact() {
           
           <a 
             href="mailto:hello@example.com" 
-            className="inline-flex items-center gap-2 px-8 py-4 bg-transparent border-2 border-primary text-primary hover:bg-primary/10 rounded-md font-mono font-bold hover:shadow-[0_0_20px_rgba(57,211,83,0.3)] transition-all duration-300"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-transparent border-2 border-primary text-primary hover:bg-primary/10 rounded-md font-mono font-bold hover:shadow-[0_0_30px_rgba(99,102,241,0.35)] transition-all duration-300"
           >
             Say Hello
           </a>

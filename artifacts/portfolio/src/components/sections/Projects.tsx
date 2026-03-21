@@ -48,7 +48,7 @@ export function Projects() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="glass-panel p-6 rounded-xl flex flex-col h-full hover:-translate-y-2 hover:border-primary/50 hover:shadow-[0_10px_30px_-15px_rgba(57,211,83,0.3)] transition-all duration-300"
+                className="glass-panel p-6 rounded-xl flex flex-col h-full hover:-translate-y-2 hover:border-primary/50 hover:shadow-[0_10px_30px_-15px_rgba(99,102,241,0.35)] transition-all duration-300"
               >
                 <div className="flex justify-between items-center mb-6">
                   <FolderGit2 className="w-10 h-10 text-primary" />

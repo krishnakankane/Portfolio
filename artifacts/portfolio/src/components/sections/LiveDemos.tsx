@@ -58,7 +58,7 @@ function JsonFormatter() {
               <span className="break-all">{error}</span>
             </div>
           ) : (
-            <pre className="text-green-400 whitespace-pre-wrap break-all">{output}</pre>
+            <pre className="text-indigo-300 whitespace-pre-wrap break-all">{output}</pre>
           )}
           {!output && !error && (
             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground italic">
@@ -114,7 +114,7 @@ function ApiTester() {
     <div className="glass-panel rounded-xl overflow-hidden flex flex-col h-[500px]">
       <div className="bg-secondary/50 px-4 py-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2 font-mono text-sm">
-          <Terminal className="w-4 h-4 text-blue-400" />
+          <Terminal className="w-4 h-4 text-primary" />
           <span>REST_Client.sh</span>
         </div>
       </div>
@@ -123,7 +123,7 @@ function ApiTester() {
           <select 
             value={method}
             onChange={(e) => setMethod(e.target.value)}
-            className="bg-card border border-border rounded px-3 py-2 font-mono text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+            className="bg-card border border-border rounded px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
           >
             <option>GET</option>
             <option>POST</option>
@@ -135,12 +135,12 @@ function ApiTester() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://api.example.com/v1/users"
-            className="flex-grow bg-background border border-border rounded px-3 py-2 font-mono text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+            className="flex-grow bg-background border border-border rounded px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
           />
           <button 
             onClick={handleSend}
             disabled={loading}
-            className="px-4 py-2 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded font-semibold text-sm hover:bg-blue-500/30 disabled:opacity-50 transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-primary/20 text-primary border border-primary/30 rounded font-semibold text-sm hover:bg-primary/30 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
             {loading ? <span className="animate-spin">◷</span> : "Send"}
           </button>
@@ -150,7 +150,7 @@ function ApiTester() {
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder='{"key": "value"}'
-            className="w-full h-24 bg-background border border-border rounded p-3 font-mono text-sm resize-none focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+            className="w-full h-24 bg-background border border-border rounded p-3 font-mono text-sm resize-none focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
           />
         )}
       </div>
@@ -158,7 +158,7 @@ function ApiTester() {
         {status && (
           <div className={cn(
             "mb-3 inline-flex items-center gap-2 px-2 py-1 rounded text-xs border",
-            status.code >= 200 && status.code < 300 ? "bg-green-500/10 text-green-400 border-green-500/20" : 
+            status.code >= 200 && status.code < 300 ? "bg-primary/10 text-primary border-primary/20" : 
             status.code >= 400 ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
           )}>
             {status.code >= 200 && status.code < 300 ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
@@ -201,7 +201,7 @@ export function LiveDemos() {
               onClick={() => setActiveTab("api")}
               className={cn(
                 "px-4 py-2 rounded-md font-mono text-sm transition-all",
-                activeTab === "api" ? "bg-card text-blue-400 shadow-sm border border-border" : "text-muted-foreground hover:text-foreground"
+                activeTab === "api" ? "bg-card text-primary shadow-sm border border-border" : "text-muted-foreground hover:text-foreground"
               )}
             >
               REST Client

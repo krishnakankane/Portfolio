@@ -24,7 +24,7 @@ export function Hero() {
               </div>
               
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
-                Hi, I'm <span className="text-foreground">Alex</span>.
+                Hi, I'm <span className="text-foreground">Krishna</span>.
                 <br />
                 <span className="text-muted-foreground">Backend</span> <span className="text-primary text-glow">Engineer</span>
               </h1>
@@ -71,7 +71,7 @@ export function Hero() {
 <span className="text-purple-400">import</span> { '{' } <span className="text-blue-400">Database</span> { '}' } <span className="text-purple-400">from</span> <span className="text-green-400">'@database/postgres'</span>;
 
 <span className="text-purple-400">const</span> <span className="text-blue-400">developer</span> = { '{' }
-  name: <span className="text-green-400">'Alex Chen'</span>,
+  name: <span className="text-green-400">'Krishna Kankane'</span>,
   role: <span className="text-green-400">'Backend Engineer'</span>,
   focus: [<span className="text-green-400">'APIs'</span>, <span className="text-green-400">'Microservices'</span>, <span className="text-green-400">'Performance'</span>],
   caffeineLevel: <span className="text-orange-400">100</span>,

@@ -7,7 +7,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-primary" />
-            <span className="font-mono font-semibold">Alex Chen</span>
+            <span className="font-mono font-semibold">Krishna Kankane</span>
           </div>
           
           <div className="flex gap-6">
@@ -27,7 +27,7 @@ export function Footer() {
         </div>
         
         <div className="mt-8 flex flex-col md:flex-row justify-between items-center text-xs text-muted-foreground font-mono">
-          <p>© {new Date().getFullYear()} Alex Chen. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Krishna Kankane. All rights reserved.</p>
           <p className="mt-2 md:mt-0 flex items-center gap-1">
             Built with React, Tailwind & <span className="text-primary animate-pulse">❤</span>
           </p>

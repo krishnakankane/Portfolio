@@ -41,7 +41,7 @@ export function Navbar() {
         <Link href="/" className="flex items-center gap-2 group cursor-pointer">
           <Terminal className="w-6 h-6 text-primary group-hover:text-primary/80 transition-colors" />
           <span className="font-mono font-bold text-lg tracking-tight group-hover:text-primary transition-colors">
-            AlexChen<span className="text-primary animate-pulse">_</span>
+            KrishnaKankane<span className="text-primary animate-pulse">_</span>
           </span>
         </Link>
 

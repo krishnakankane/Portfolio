@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { GitBranch, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle, Github, LogOut } from "lucide-react";
+import { GitBranch, GitFork, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle, Github, LogOut } from "lucide-react";
 import { useGetGithub, useGetGithubConnectStatus } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
@@ -367,10 +367,16 @@ export function GithubStats() {
                                 </span>
                               )}
                             </div>
-                            <span className="flex items-center gap-1 text-muted-foreground">
-                              <Star className="w-3 h-3" />
-                              {repo.stargazers_count.toLocaleString()}
-                            </span>
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Star className="w-3 h-3" />
+                                {repo.stargazers_count.toLocaleString()}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <GitFork className="w-3 h-3" />
+                                {repo.forks_count.toLocaleString()}
+                              </span>
+                            </div>
                           </div>
                         </a>
                       ))}

@@ -9,6 +9,11 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface GithubConnectStatus {
+  connected: boolean;
+  username?: string | null;
+}
+
 export interface GithubProfile {
   login: string;
   name?: string | null;
@@ -21,7 +26,6 @@ export interface GithubProfile {
   location?: string | null;
   company?: string | null;
   blog?: string | null;
-  twitter_username?: string | null;
   created_at: string;
 }
 
@@ -34,12 +38,21 @@ export interface GithubRepo {
   language?: string | null;
   stargazers_count: number;
   forks_count: number;
-  open_issues_count: number;
   topics: string[];
   updated_at: string;
-  created_at: string;
-  homepage?: string | null;
   fork: boolean;
+}
+
+export interface GithubContributionDay {
+  date: string;
+  count: number;
+  level: number;
+}
+
+export interface GithubData {
+  profile: GithubProfile;
+  repos: GithubRepo[];
+  contributions: GithubContributionDay[];
 }
 
 export interface ApiError {
@@ -47,22 +60,6 @@ export interface ApiError {
   message: string;
 }
 
-export type GetGithubProfileParams = {
+export type GetGithubParams = {
   username?: string;
 };
-
-export type GetGithubReposParams = {
-  username?: string;
-  sort?: GetGithubReposSort;
-  per_page?: number;
-};
-
-export type GetGithubReposSort =
-  (typeof GetGithubReposSort)[keyof typeof GetGithubReposSort];
-
-export const GetGithubReposSort = {
-  created: "created",
-  updated: "updated",
-  pushed: "pushed",
-  full_name: "full_name",
-} as const;

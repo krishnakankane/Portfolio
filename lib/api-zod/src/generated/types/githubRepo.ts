@@ -15,10 +15,7 @@ export interface GithubRepo {
   language?: string | null;
   stargazers_count: number;
   forks_count: number;
-  open_issues_count: number;
   topics: string[];
   updated_at: string;
-  created_at: string;
-  homepage?: string | null;
   fork: boolean;
 }

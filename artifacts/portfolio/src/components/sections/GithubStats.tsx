@@ -1,38 +1,149 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { GitBranch, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle } from "lucide-react";
-import { useGetGithubProfile, useGetGithubRepos } from "@workspace/api-client-react";
+import { GitBranch, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle, Github } from "lucide-react";
+import { useGetGithub, useGetGithubConnectStatus } from "@workspace/api-client-react";
+import { cn } from "@/lib/utils";
+
+const LANG_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f7df1e",
+  Python: "#3572A5",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  C: "#555555",
+  "C++": "#f34b7d",
+  Java: "#b07219",
+  Ruby: "#701516",
+  PHP: "#4F5D95",
+  Swift: "#F05138",
+  Kotlin: "#A97BFF",
+  Shell: "#89e051",
+};
+
+function ContributionGraph({ contributions }: { contributions: Array<{ date: string; count: number; level: number }> }) {
+  const weeks: Array<typeof contributions> = [];
+  let week: typeof contributions = [];
+  
+  contributions.forEach((day, i) => {
+    week.push(day);
+    if (week.length === 7 || i === contributions.length - 1) {
+      weeks.push(week);
+      week = [];
+    }
+  });
+
+  const levelColors = [
+    "bg-white/5 border border-white/10",
+    "bg-green-900/60",
+    "bg-green-700/70",
+    "bg-green-500/80",
+    "bg-green-400",
+  ];
+
+  return (
+    <div className="mt-6">
+      <h4 className="text-sm font-mono text-muted-foreground mb-3">Contribution Activity (Last Year)</h4>
+      <div className="flex gap-[3px] overflow-x-auto pb-2">
+        {weeks.map((wk, wi) => (
+          <div key={wi} className="flex flex-col gap-[3px]">
+            {wk.map((day) => (
+              <div
+                key={day.date}
+                title={`${day.date}: ${day.count} contributions`}
+                className={cn("w-[10px] h-[10px] rounded-sm cursor-default transition-opacity hover:opacity-80", levelColors[day.level] ?? levelColors[0])}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 mt-2 justify-end">
+        <span className="text-xs text-muted-foreground">Less</span>
+        {levelColors.map((c, i) => (
+          <div key={i} className={cn("w-[10px] h-[10px] rounded-sm", c)} />
+        ))}
+        <span className="text-xs text-muted-foreground">More</span>
+      </div>
+    </div>
+  );
+}
 
 export function GithubStats() {
-  const username = "torvalds"; // Using a well-known default for demo purposes
+  const [username, setUsername] = useState("torvalds");
+  const [inputUsername, setInputUsername] = useState("torvalds");
 
-  const { data: profile, isLoading: profileLoading, isError: profileError } = useGetGithubProfile({ username });
-  const { data: repos, isLoading: reposLoading, isError: reposError } = useGetGithubRepos({ username, sort: "updated", per_page: 6 });
+  const { data: connectStatus } = useGetGithubConnectStatus();
+  const { data, isLoading, isError, refetch } = useGetGithub({ username });
+
+  const handleLookup = () => {
+    setUsername(inputUsername.trim() || "torvalds");
+  };
 
   return (
     <section id="github" className="py-24 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-4 mb-12">
-          <h2 className="text-3xl font-bold font-mono"><span className="text-primary mr-2">05.</span>GitHub Identity</h2>
-          <div className="h-[1px] bg-border flex-grow max-w-md"></div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="flex items-center gap-4 mb-2">
+              <h2 className="text-3xl font-bold font-mono"><span className="text-primary mr-2">05.</span>GitHub Identity</h2>
+              <div className="hidden md:block h-[1px] bg-border w-32"></div>
+            </div>
+            <p className="text-muted-foreground">Live data pulled directly from GitHub's API.</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {connectStatus?.connected && (
+              <span className="flex items-center gap-1.5 text-xs font-mono text-green-400 border border-green-500/30 bg-green-500/10 px-3 py-1.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                GitHub Connected
+              </span>
+            )}
+          </div>
         </div>
 
-        {(profileError || reposError) ? (
+        {/* Username lookup */}
+        <div className="glass-panel p-4 rounded-xl mb-8 flex items-center gap-3 border-dashed">
+          <Github className="w-5 h-5 text-primary shrink-0" />
+          <input
+            type="text"
+            value={inputUsername}
+            onChange={(e) => setInputUsername(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleLookup()}
+            placeholder="Enter GitHub username..."
+            className="flex-grow bg-transparent font-mono text-sm focus:outline-none placeholder:text-muted-foreground/50"
+          />
+          <button
+            onClick={handleLookup}
+            className="px-4 py-1.5 text-xs font-mono bg-primary/20 text-primary border border-primary/30 rounded hover:bg-primary/30 transition-colors shrink-0"
+          >
+            Fetch
+          </button>
+        </div>
+
+        {isError ? (
           <div className="glass-panel p-8 text-center rounded-xl border-destructive/30">
             <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2">GitHub Integration Error</h3>
-            <p className="text-muted-foreground">Unable to fetch data from GitHub. The API rate limit might be exceeded or the connector is not fully configured.</p>
+            <h3 className="text-xl font-bold mb-2">Unable to Load GitHub Data</h3>
+            <p className="text-muted-foreground mb-4">
+              The GitHub API rate limit may be exceeded or the username doesn't exist.
+            </p>
+            <button
+              onClick={() => refetch()}
+              className="px-4 py-2 bg-card border border-border rounded font-mono text-sm hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2"
+            >
+              <RefreshCw className="w-3 h-3" /> Retry
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Profile Card */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="lg:col-span-1"
             >
               <div className="glass-panel p-6 rounded-xl h-full border-t-4 border-t-primary">
-                {profileLoading ? (
+                {isLoading ? (
                   <div className="animate-pulse space-y-4">
                     <div className="w-24 h-24 bg-secondary rounded-full mx-auto" />
                     <div className="h-6 bg-secondary rounded w-3/4 mx-auto" />
@@ -42,53 +153,67 @@ export function GithubStats() {
                       <div className="h-4 bg-secondary rounded w-full" />
                     </div>
                   </div>
-                ) : profile && (
+                ) : data?.profile && (
                   <div className="flex flex-col items-center text-center">
                     <div className="relative mb-6 group">
                       <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl group-hover:bg-primary/40 transition-colors" />
-                      <img 
-                        src={profile.avatar_url} 
-                        alt={profile.login} 
-                        className="w-32 h-32 rounded-full border-4 border-card relative z-10"
+                      <img
+                        src={data.profile.avatar_url}
+                        alt={data.profile.login}
+                        className="w-28 h-28 rounded-full border-4 border-card relative z-10"
                       />
                     </div>
-                    
-                    <h3 className="text-2xl font-bold text-foreground">{profile.name || profile.login}</h3>
-                    <a href={profile.html_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-mono text-sm mb-4">
-                      @{profile.login}
+
+                    <h3 className="text-xl font-bold text-foreground">{data.profile.name || data.profile.login}</h3>
+                    <a
+                      href={data.profile.html_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline font-mono text-sm mb-4"
+                    >
+                      @{data.profile.login}
                     </a>
-                    
-                    {profile.bio && <p className="text-muted-foreground text-sm mb-6">{profile.bio}</p>}
-                    
-                    <div className="flex justify-center gap-6 mb-8 w-full border-y border-border py-4">
+
+                    {data.profile.bio && (
+                      <p className="text-muted-foreground text-sm mb-6 italic">"{data.profile.bio}"</p>
+                    )}
+
+                    <div className="flex justify-around w-full border-y border-border py-4 mb-6">
                       <div className="flex flex-col items-center">
-                        <span className="font-bold text-xl">{profile.followers}</span>
-                        <span className="text-xs text-muted-foreground uppercase tracking-wider">Followers</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <span className="font-bold text-xl">{profile.public_repos}</span>
+                        <span className="font-bold text-xl font-mono">{data.profile.public_repos}</span>
                         <span className="text-xs text-muted-foreground uppercase tracking-wider">Repos</span>
                       </div>
+                      <div className="flex flex-col items-center">
+                        <span className="font-bold text-xl font-mono">{data.profile.followers}</span>
+                        <span className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                          <Users className="w-3 h-3" /> Followers
+                        </span>
+                      </div>
                     </div>
-                    
+
                     <div className="w-full space-y-3 text-sm text-left text-muted-foreground">
-                      {profile.company && (
+                      {data.profile.company && (
                         <div className="flex items-center gap-3">
-                          <Building className="w-4 h-4 text-primary" />
-                          <span>{profile.company}</span>
+                          <Building className="w-4 h-4 text-primary shrink-0" />
+                          <span className="truncate">{data.profile.company}</span>
                         </div>
                       )}
-                      {profile.location && (
+                      {data.profile.location && (
                         <div className="flex items-center gap-3">
-                          <MapPin className="w-4 h-4 text-primary" />
-                          <span>{profile.location}</span>
+                          <MapPin className="w-4 h-4 text-primary shrink-0" />
+                          <span>{data.profile.location}</span>
                         </div>
                       )}
-                      {profile.blog && (
+                      {data.profile.blog && (
                         <div className="flex items-center gap-3">
-                          <LinkIcon className="w-4 h-4 text-primary" />
-                          <a href={profile.blog.startsWith('http') ? profile.blog : `https://${profile.blog}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors truncate">
-                            {profile.blog}
+                          <LinkIcon className="w-4 h-4 text-primary shrink-0" />
+                          <a
+                            href={data.profile.blog.startsWith("http") ? data.profile.blog : `https://${data.profile.blog}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-primary transition-colors truncate"
+                          >
+                            {data.profile.blog}
                           </a>
                         </div>
                       )}
@@ -98,73 +223,83 @@ export function GithubStats() {
               </div>
             </motion.div>
 
-            {/* Repositories */}
-            <motion.div 
+            {/* Repos + Contribution Graph */}
+            <motion.div
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="lg:col-span-2 flex flex-col"
+              className="lg:col-span-2 flex flex-col gap-6"
             >
-              <div className="flex justify-between items-end mb-6">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                  <GitBranch className="w-5 h-5 text-primary" />
-                  Recent Activity
-                </h3>
-                {reposLoading && <RefreshCw className="w-4 h-4 text-muted-foreground animate-spin" />}
-              </div>
-
-              {reposLoading ? (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {[1,2,3,4,5,6].map(i => (
-                    <div key={i} className="glass-panel p-5 rounded-xl h-32 animate-pulse flex flex-col justify-between">
-                      <div className="h-5 bg-secondary rounded w-3/4" />
-                      <div className="h-4 bg-secondary rounded w-1/2" />
-                      <div className="flex justify-between">
-                         <div className="h-4 bg-secondary rounded w-1/4" />
-                         <div className="h-4 bg-secondary rounded w-1/4" />
-                      </div>
-                    </div>
-                  ))}
+              {/* Repos */}
+              <div>
+                <div className="flex justify-between items-end mb-4">
+                  <h3 className="text-lg font-bold flex items-center gap-2">
+                    <GitBranch className="w-5 h-5 text-primary" />
+                    Top Repositories
+                  </h3>
+                  {isLoading && <RefreshCw className="w-4 h-4 text-muted-foreground animate-spin" />}
                 </div>
-              ) : repos && repos.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-4 flex-grow">
-                  {repos.map(repo => (
-                    <a 
-                      key={repo.id} 
-                      href={repo.html_url} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="glass-panel p-5 rounded-xl flex flex-col hover:-translate-y-1 hover:border-primary/40 transition-all group"
-                    >
-                      <h4 className="font-bold text-foreground group-hover:text-primary transition-colors truncate mb-2" title={repo.name}>
-                        {repo.name}
-                      </h4>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mb-4 flex-grow">
-                        {repo.description || "No description provided."}
-                      </p>
-                      <div className="flex justify-between items-center text-xs font-mono mt-auto pt-2 border-t border-border/50">
-                        <div className="flex items-center gap-3">
-                          {repo.language && (
-                            <span className="flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-blue-400 inline-block" />
-                              {repo.language}
-                            </span>
-                          )}
-                          <span className="flex items-center gap-1 text-muted-foreground hover:text-yellow-400 transition-colors">
+
+                {isLoading ? (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="glass-panel p-4 rounded-xl h-28 animate-pulse flex flex-col justify-between">
+                        <div className="h-4 bg-secondary rounded w-3/4" />
+                        <div className="h-3 bg-secondary rounded w-1/2" />
+                        <div className="flex gap-2">
+                          <div className="h-3 bg-secondary rounded w-1/4" />
+                          <div className="h-3 bg-secondary rounded w-1/4" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : data?.repos && data.repos.length > 0 ? (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {data.repos.filter((r) => !r.fork).slice(0, 6).map((repo) => (
+                      <a
+                        key={repo.id}
+                        href={repo.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="glass-panel p-4 rounded-xl flex flex-col hover:-translate-y-1 hover:border-primary/40 transition-all group"
+                      >
+                        <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate mb-1" title={repo.name}>
+                          {repo.name}
+                        </h4>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mb-3 flex-grow">
+                          {repo.description || "No description provided."}
+                        </p>
+                        <div className="flex justify-between items-center text-xs font-mono pt-2 border-t border-border/50">
+                          <div className="flex items-center gap-3">
+                            {repo.language && (
+                              <span className="flex items-center gap-1">
+                                <span
+                                  className="w-2 h-2 rounded-full inline-block"
+                                  style={{ backgroundColor: LANG_COLORS[repo.language] ?? "#8b949e" }}
+                                />
+                                <span className="text-muted-foreground">{repo.language}</span>
+                              </span>
+                            )}
+                          </div>
+                          <span className="flex items-center gap-1 text-muted-foreground">
                             <Star className="w-3 h-3" />
-                            {repo.stargazers_count}
+                            {repo.stargazers_count.toLocaleString()}
                           </span>
                         </div>
-                        <span className="text-muted-foreground opacity-60">
-                          {new Date(repo.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric'})}
-                        </span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex-grow glass-panel rounded-xl flex items-center justify-center p-8 text-muted-foreground">
-                  No public repositories found.
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="glass-panel rounded-xl flex items-center justify-center p-8 text-muted-foreground text-sm">
+                    No public repositories found.
+                  </div>
+                )}
+              </div>
+
+              {/* Contribution Graph */}
+              {data?.contributions && data.contributions.length > 0 && (
+                <div className="glass-panel p-5 rounded-xl">
+                  <ContributionGraph contributions={data.contributions} />
                 </div>
               )}
             </motion.div>

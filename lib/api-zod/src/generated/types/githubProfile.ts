@@ -18,6 +18,5 @@ export interface GithubProfile {
   location?: string | null;
   company?: string | null;
   blog?: string | null;
-  twitter_username?: string | null;
   created_at: string;
 }

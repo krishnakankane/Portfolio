@@ -26,73 +26,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-  /github/profile:
+  /github:
     get:
-      operationId: getGithubProfile
+      operationId: getGithub
       tags: [github]
-      summary: Get GitHub profile
-      description: Returns GitHub user profile and pinned repositories
+      summary: Get GitHub profile and repos
+      description: Returns GitHub user profile and top repositories
       parameters:
         - name: username
           in: query
           required: false
           schema:
             type: string
-            default: "octocat"
+            default: "torvalds"
       responses:
         "200":
-          description: GitHub profile data
+          description: GitHub data
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GithubProfile"
+                $ref: "#/components/schemas/GithubData"
         "500":
           description: Error fetching GitHub data
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
-  /github/repos:
+  /github/connect:
     get:
-      operationId: getGithubRepos
+      operationId: getGithubConnectStatus
       tags: [github]
-      summary: Get GitHub repositories
-      description: Returns a list of public repositories
-      parameters:
-        - name: username
-          in: query
-          required: false
-          schema:
-            type: string
-            default: "octocat"
-        - name: sort
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [created, updated, pushed, full_name]
-            default: updated
-        - name: per_page
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 10
+      summary: Check GitHub connect status
+      description: Returns whether GitHub is connected and who the connected user is
       responses:
         "200":
-          description: List of repositories
+          description: Connection status
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/GithubRepo"
-        "500":
-          description: Error fetching GitHub data
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
+                $ref: "#/components/schemas/GithubConnectStatus"
 components:
   schemas:
     HealthStatus:
@@ -102,6 +74,33 @@ components:
           type: string
       required:
         - status
+    GithubConnectStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        username:
+          type: string
+          nullable: true
+      required:
+        - connected
+    GithubData:
+      type: object
+      properties:
+        profile:
+          $ref: "#/components/schemas/GithubProfile"
+        repos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GithubRepo"
+        contributions:
+          type: array
+          items:
+            $ref: "#/components/schemas/GithubContributionDay"
+      required:
+        - profile
+        - repos
+        - contributions
     GithubProfile:
       type: object
       properties:
@@ -130,9 +129,6 @@ components:
           type: string
           nullable: true
         blog:
-          type: string
-          nullable: true
-        twitter_username:
           type: string
           nullable: true
         created_at:
@@ -166,19 +162,12 @@ components:
           type: integer
         forks_count:
           type: integer
-        open_issues_count:
-          type: integer
         topics:
           type: array
           items:
             type: string
         updated_at:
           type: string
-        created_at:
-          type: string
-        homepage:
-          type: string
-          nullable: true
         fork:
           type: boolean
       required:
@@ -188,11 +177,22 @@ components:
         - html_url
         - stargazers_count
         - forks_count
-        - open_issues_count
         - topics
         - updated_at
-        - created_at
         - fork
+    GithubContributionDay:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+        level:
+          type: integer
+      required:
+        - date
+        - count
+        - level
     ApiError:
       type: object
       properties:

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetGithubProfileParams = {
-  username?: string;
-};
+export interface GithubContributionDay {
+  date: string;
+  count: number;
+  level: number;
+}

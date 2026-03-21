@@ -16,61 +16,59 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Returns GitHub user profile and pinned repositories
- * @summary Get GitHub profile
+ * Returns GitHub user profile and top repositories
+ * @summary Get GitHub profile and repos
  */
-export const getGithubProfileQueryUsernameDefault = `octocat`;
+export const getGithubQueryUsernameDefault = `torvalds`;
 
-export const GetGithubProfileQueryParams = zod.object({
-  username: zod.coerce.string().default(getGithubProfileQueryUsernameDefault),
+export const GetGithubQueryParams = zod.object({
+  username: zod.coerce.string().default(getGithubQueryUsernameDefault),
 });
 
-export const GetGithubProfileResponse = zod.object({
-  login: zod.string(),
-  name: zod.string().nullish(),
-  avatar_url: zod.string(),
-  html_url: zod.string(),
-  bio: zod.string().nullish(),
-  public_repos: zod.number(),
-  followers: zod.number(),
-  following: zod.number(),
-  location: zod.string().nullish(),
-  company: zod.string().nullish(),
-  blog: zod.string().nullish(),
-  twitter_username: zod.string().nullish(),
-  created_at: zod.string(),
+export const GetGithubResponse = zod.object({
+  profile: zod.object({
+    login: zod.string(),
+    name: zod.string().nullish(),
+    avatar_url: zod.string(),
+    html_url: zod.string(),
+    bio: zod.string().nullish(),
+    public_repos: zod.number(),
+    followers: zod.number(),
+    following: zod.number(),
+    location: zod.string().nullish(),
+    company: zod.string().nullish(),
+    blog: zod.string().nullish(),
+    created_at: zod.string(),
+  }),
+  repos: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      full_name: zod.string(),
+      html_url: zod.string(),
+      description: zod.string().nullish(),
+      language: zod.string().nullish(),
+      stargazers_count: zod.number(),
+      forks_count: zod.number(),
+      topics: zod.array(zod.string()),
+      updated_at: zod.string(),
+      fork: zod.boolean(),
+    }),
+  ),
+  contributions: zod.array(
+    zod.object({
+      date: zod.string(),
+      count: zod.number(),
+      level: zod.number(),
+    }),
+  ),
 });
 
 /**
- * Returns a list of public repositories
- * @summary Get GitHub repositories
+ * Returns whether GitHub is connected and who the connected user is
+ * @summary Check GitHub connect status
  */
-export const getGithubReposQueryUsernameDefault = `octocat`;
-export const getGithubReposQuerySortDefault = `updated`;
-export const getGithubReposQueryPerPageDefault = 10;
-
-export const GetGithubReposQueryParams = zod.object({
-  username: zod.coerce.string().default(getGithubReposQueryUsernameDefault),
-  sort: zod
-    .enum(["created", "updated", "pushed", "full_name"])
-    .default(getGithubReposQuerySortDefault),
-  per_page: zod.coerce.number().default(getGithubReposQueryPerPageDefault),
+export const GetGithubConnectStatusResponse = zod.object({
+  connected: zod.boolean(),
+  username: zod.string().nullish(),
 });
-
-export const GetGithubReposResponseItem = zod.object({
-  id: zod.number(),
-  name: zod.string(),
-  full_name: zod.string(),
-  html_url: zod.string(),
-  description: zod.string().nullish(),
-  language: zod.string().nullish(),
-  stargazers_count: zod.number(),
-  forks_count: zod.number(),
-  open_issues_count: zod.number(),
-  topics: zod.array(zod.string()),
-  updated_at: zod.string(),
-  created_at: zod.string(),
-  homepage: zod.string().nullish(),
-  fork: zod.boolean(),
-});
-export const GetGithubReposResponse = zod.array(GetGithubReposResponseItem);

@@ -5,10 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { GetGithubReposSort } from "./getGithubReposSort";
 
-export type GetGithubReposParams = {
+export type GetGithubParams = {
   username?: string;
-  sort?: GetGithubReposSort;
-  per_page?: number;
 };

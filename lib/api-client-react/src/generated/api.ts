@@ -15,10 +15,9 @@ import type {
 
 import type {
   ApiError,
-  GetGithubProfileParams,
-  GetGithubReposParams,
-  GithubProfile,
-  GithubRepo,
+  GetGithubParams,
+  GithubConnectStatus,
+  GithubData,
   HealthStatus,
 } from "./api.schemas";
 
@@ -108,10 +107,10 @@ export function useHealthCheck<
 }
 
 /**
- * Returns GitHub user profile and pinned repositories
- * @summary Get GitHub profile
+ * Returns GitHub user profile and top repositories
+ * @summary Get GitHub profile and repos
  */
-export const getGetGithubProfileUrl = (params?: GetGithubProfileParams) => {
+export const getGetGithubUrl = (params?: GetGithubParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -123,34 +122,32 @@ export const getGetGithubProfileUrl = (params?: GetGithubProfileParams) => {
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/github/profile?${stringifiedParams}`
-    : `/api/github/profile`;
+    ? `/api/github?${stringifiedParams}`
+    : `/api/github`;
 };
 
-export const getGithubProfile = async (
-  params?: GetGithubProfileParams,
+export const getGithub = async (
+  params?: GetGithubParams,
   options?: RequestInit,
-): Promise<GithubProfile> => {
-  return customFetch<GithubProfile>(getGetGithubProfileUrl(params), {
+): Promise<GithubData> => {
+  return customFetch<GithubData>(getGetGithubUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetGithubProfileQueryKey = (
-  params?: GetGithubProfileParams,
-) => {
-  return [`/api/github/profile`, ...(params ? [params] : [])] as const;
+export const getGetGithubQueryKey = (params?: GetGithubParams) => {
+  return [`/api/github`, ...(params ? [params] : [])] as const;
 };
 
-export const getGetGithubProfileQueryOptions = <
-  TData = Awaited<ReturnType<typeof getGithubProfile>>,
+export const getGetGithubQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGithub>>,
   TError = ErrorType<ApiError>,
 >(
-  params?: GetGithubProfileParams,
+  params?: GetGithubParams,
   options?: {
     query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getGithubProfile>>,
+      Awaited<ReturnType<typeof getGithub>>,
       TError,
       TData
     >;
@@ -159,44 +156,43 @@ export const getGetGithubProfileQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ?? getGetGithubProfileQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getGetGithubQueryKey(params);
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getGithubProfile>>
-  > = ({ signal }) => getGithubProfile(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGithub>>> = ({
+    signal,
+  }) => getGithub(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getGithubProfile>>,
+    Awaited<ReturnType<typeof getGithub>>,
     TError,
     TData
   > & { queryKey: QueryKey };
 };
 
-export type GetGithubProfileQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getGithubProfile>>
+export type GetGithubQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGithub>>
 >;
-export type GetGithubProfileQueryError = ErrorType<ApiError>;
+export type GetGithubQueryError = ErrorType<ApiError>;
 
 /**
- * @summary Get GitHub profile
+ * @summary Get GitHub profile and repos
  */
 
-export function useGetGithubProfile<
-  TData = Awaited<ReturnType<typeof getGithubProfile>>,
+export function useGetGithub<
+  TData = Awaited<ReturnType<typeof getGithub>>,
   TError = ErrorType<ApiError>,
 >(
-  params?: GetGithubProfileParams,
+  params?: GetGithubParams,
   options?: {
     query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getGithubProfile>>,
+      Awaited<ReturnType<typeof getGithub>>,
       TError,
       TData
     >;
     request?: SecondParameter<typeof customFetch>;
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetGithubProfileQueryOptions(params, options);
+  const queryOptions = getGetGithubQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -206,92 +202,74 @@ export function useGetGithubProfile<
 }
 
 /**
- * Returns a list of public repositories
- * @summary Get GitHub repositories
+ * Returns whether GitHub is connected and who the connected user is
+ * @summary Check GitHub connect status
  */
-export const getGetGithubReposUrl = (params?: GetGithubReposParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : value.toString());
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/github/repos?${stringifiedParams}`
-    : `/api/github/repos`;
+export const getGetGithubConnectStatusUrl = () => {
+  return `/api/github/connect`;
 };
 
-export const getGithubRepos = async (
-  params?: GetGithubReposParams,
+export const getGithubConnectStatus = async (
   options?: RequestInit,
-): Promise<GithubRepo[]> => {
-  return customFetch<GithubRepo[]>(getGetGithubReposUrl(params), {
+): Promise<GithubConnectStatus> => {
+  return customFetch<GithubConnectStatus>(getGetGithubConnectStatusUrl(), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetGithubReposQueryKey = (params?: GetGithubReposParams) => {
-  return [`/api/github/repos`, ...(params ? [params] : [])] as const;
+export const getGetGithubConnectStatusQueryKey = () => {
+  return [`/api/github/connect`] as const;
 };
 
-export const getGetGithubReposQueryOptions = <
-  TData = Awaited<ReturnType<typeof getGithubRepos>>,
-  TError = ErrorType<ApiError>,
->(
-  params?: GetGithubReposParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getGithubRepos>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
+export const getGetGithubConnectStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGithubConnectStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGithubConnectStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetGithubReposQueryKey(params);
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGithubConnectStatusQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGithubRepos>>> = ({
-    signal,
-  }) => getGithubRepos(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getGithubConnectStatus>>
+  > = ({ signal }) => getGithubConnectStatus({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getGithubRepos>>,
+    Awaited<ReturnType<typeof getGithubConnectStatus>>,
     TError,
     TData
   > & { queryKey: QueryKey };
 };
 
-export type GetGithubReposQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getGithubRepos>>
+export type GetGithubConnectStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGithubConnectStatus>>
 >;
-export type GetGithubReposQueryError = ErrorType<ApiError>;
+export type GetGithubConnectStatusQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get GitHub repositories
+ * @summary Check GitHub connect status
  */
 
-export function useGetGithubRepos<
-  TData = Awaited<ReturnType<typeof getGithubRepos>>,
-  TError = ErrorType<ApiError>,
->(
-  params?: GetGithubReposParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof getGithubRepos>>,
-      TError,
-      TData
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetGithubReposQueryOptions(params, options);
+export function useGetGithubConnectStatus<
+  TData = Awaited<ReturnType<typeof getGithubConnectStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGithubConnectStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGithubConnectStatusQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -7,9 +7,10 @@
  */
 
 export * from "./apiError";
-export * from "./getGithubProfileParams";
-export * from "./getGithubReposParams";
-export * from "./getGithubReposSort";
+export * from "./getGithubParams";
+export * from "./githubConnectStatus";
+export * from "./githubContributionDay";
+export * from "./githubData";
 export * from "./githubProfile";
 export * from "./githubRepo";
 export * from "./healthStatus";

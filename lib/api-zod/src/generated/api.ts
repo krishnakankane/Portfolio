@@ -14,3 +14,63 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns GitHub user profile and pinned repositories
+ * @summary Get GitHub profile
+ */
+export const getGithubProfileQueryUsernameDefault = `octocat`;
+
+export const GetGithubProfileQueryParams = zod.object({
+  username: zod.coerce.string().default(getGithubProfileQueryUsernameDefault),
+});
+
+export const GetGithubProfileResponse = zod.object({
+  login: zod.string(),
+  name: zod.string().nullish(),
+  avatar_url: zod.string(),
+  html_url: zod.string(),
+  bio: zod.string().nullish(),
+  public_repos: zod.number(),
+  followers: zod.number(),
+  following: zod.number(),
+  location: zod.string().nullish(),
+  company: zod.string().nullish(),
+  blog: zod.string().nullish(),
+  twitter_username: zod.string().nullish(),
+  created_at: zod.string(),
+});
+
+/**
+ * Returns a list of public repositories
+ * @summary Get GitHub repositories
+ */
+export const getGithubReposQueryUsernameDefault = `octocat`;
+export const getGithubReposQuerySortDefault = `updated`;
+export const getGithubReposQueryPerPageDefault = 10;
+
+export const GetGithubReposQueryParams = zod.object({
+  username: zod.coerce.string().default(getGithubReposQueryUsernameDefault),
+  sort: zod
+    .enum(["created", "updated", "pushed", "full_name"])
+    .default(getGithubReposQuerySortDefault),
+  per_page: zod.coerce.number().default(getGithubReposQueryPerPageDefault),
+});
+
+export const GetGithubReposResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  full_name: zod.string(),
+  html_url: zod.string(),
+  description: zod.string().nullish(),
+  language: zod.string().nullish(),
+  stargazers_count: zod.number(),
+  forks_count: zod.number(),
+  open_issues_count: zod.number(),
+  topics: zod.array(zod.string()),
+  updated_at: zod.string(),
+  created_at: zod.string(),
+  homepage: zod.string().nullish(),
+  fork: zod.boolean(),
+});
+export const GetGithubReposResponse = zod.array(GetGithubReposResponseItem);

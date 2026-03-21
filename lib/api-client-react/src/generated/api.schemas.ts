@@ -8,3 +8,61 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface GithubProfile {
+  login: string;
+  name?: string | null;
+  avatar_url: string;
+  html_url: string;
+  bio?: string | null;
+  public_repos: number;
+  followers: number;
+  following: number;
+  location?: string | null;
+  company?: string | null;
+  blog?: string | null;
+  twitter_username?: string | null;
+  created_at: string;
+}
+
+export interface GithubRepo {
+  id: number;
+  name: string;
+  full_name: string;
+  html_url: string;
+  description?: string | null;
+  language?: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  open_issues_count: number;
+  topics: string[];
+  updated_at: string;
+  created_at: string;
+  homepage?: string | null;
+  fork: boolean;
+}
+
+export interface ApiError {
+  error: string;
+  message: string;
+}
+
+export type GetGithubProfileParams = {
+  username?: string;
+};
+
+export type GetGithubReposParams = {
+  username?: string;
+  sort?: GetGithubReposSort;
+  per_page?: number;
+};
+
+export type GetGithubReposSort =
+  (typeof GetGithubReposSort)[keyof typeof GetGithubReposSort];
+
+export const GetGithubReposSort = {
+  created: "created",
+  updated: "updated",
+  pushed: "pushed",
+  full_name: "full_name",
+} as const;

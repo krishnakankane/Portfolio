@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── portfolio/          # Backend Developer Portfolio (React+Vite, at /)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -91,6 +92,24 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/portfolio` (`@workspace/portfolio`)
+
+Backend Developer Portfolio — a single-page React+Vite app served at `/`.
+
+- Hero, About, Tech Stack badges, Projects, Live Code Demos, GitHub Stats, Contact sections
+- GitHub Stats section fetches real data from `/api/github/profile` and `/api/github/repos`
+- Two live browser-side code demo widgets: REST API Tester and JSON Formatter
+- Dark terminal-inspired aesthetic with green/neon accents
+- Packages: `framer-motion`, `clsx`, `tailwind-merge`
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+
+## GitHub API
+
+The API server exposes:
+- `GET /api/github/profile?username=<user>` — GitHub user profile (name, bio, followers, repos, avatar)
+- `GET /api/github/repos?username=<user>&sort=updated&per_page=10` — public repositories
+
+Both use the public GitHub REST API. Set `GITHUB_TOKEN` env var for higher rate limits.

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: github
+    description: GitHub integration
 paths:
   /healthz:
     get:
@@ -24,6 +26,73 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /github/profile:
+    get:
+      operationId: getGithubProfile
+      tags: [github]
+      summary: Get GitHub profile
+      description: Returns GitHub user profile and pinned repositories
+      parameters:
+        - name: username
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "octocat"
+      responses:
+        "200":
+          description: GitHub profile data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GithubProfile"
+        "500":
+          description: Error fetching GitHub data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /github/repos:
+    get:
+      operationId: getGithubRepos
+      tags: [github]
+      summary: Get GitHub repositories
+      description: Returns a list of public repositories
+      parameters:
+        - name: username
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "octocat"
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [created, updated, pushed, full_name]
+            default: updated
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of repositories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GithubRepo"
+        "500":
+          description: Error fetching GitHub data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +102,104 @@ components:
           type: string
       required:
         - status
-
+    GithubProfile:
+      type: object
+      properties:
+        login:
+          type: string
+        name:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+        html_url:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        public_repos:
+          type: integer
+        followers:
+          type: integer
+        following:
+          type: integer
+        location:
+          type: string
+          nullable: true
+        company:
+          type: string
+          nullable: true
+        blog:
+          type: string
+          nullable: true
+        twitter_username:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+      required:
+        - login
+        - avatar_url
+        - html_url
+        - public_repos
+        - followers
+        - following
+        - created_at
+    GithubRepo:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        full_name:
+          type: string
+        html_url:
+          type: string
+        description:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        stargazers_count:
+          type: integer
+        forks_count:
+          type: integer
+        open_issues_count:
+          type: integer
+        topics:
+          type: array
+          items:
+            type: string
+        updated_at:
+          type: string
+        created_at:
+          type: string
+        homepage:
+          type: string
+          nullable: true
+        fork:
+          type: boolean
+      required:
+        - id
+        - name
+        - full_name
+        - html_url
+        - stargazers_count
+        - forks_count
+        - open_issues_count
+        - topics
+        - updated_at
+        - created_at
+        - fork
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

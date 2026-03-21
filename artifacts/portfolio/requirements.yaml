@@ -1,0 +1,11 @@
+packages:
+  "framer-motion": "For scroll-triggered reveals and sleek page transitions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+
+images: []
+
+notes:
+  - Expects React Query hooks to be available at @workspace/api-client-react
+  - Assumes a dark mode, terminal-inspired aesthetic for the UI
+  - API tester will default to hitting the local /api/healthz endpoint to avoid CORS issues for the demo

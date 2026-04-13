@@ -4,7 +4,8 @@ import { Send, Linkedin, User, Mail, Phone, MessageSquare, CheckCircle, AlertCir
 
 type FormState = "idle" | "loading" | "success" | "error";
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbwOPk02pE_pigYklyvUDF6YcaSlctVxOjdLhxGWu4O5LcsP4xywHSbMZbgxjtL6fiyT/exec";
 
 export function Contact() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
@@ -21,24 +22,18 @@ export function Contact() {
     setFeedback("");
 
     try {
-      const res = await fetch(`${BASE}/api/contact`, {
+      await fetch(APPS_SCRIPT_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(form),
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ ...form, submittedAt: new Date().toISOString() }),
+        mode: "no-cors",
       });
-      const data = await res.json() as { message?: string; error?: string };
-      if (res.ok) {
-        setStatus("success");
-        setFeedback(data.message ?? "Message sent!");
-        setForm({ name: "", email: "", phone: "", message: "" });
-      } else {
-        setStatus("error");
-        setFeedback(data.error ?? "Something went wrong.");
-      }
+      setStatus("success");
+      setFeedback("Thanks! I'll be in touch soon.");
+      setForm({ name: "", email: "", phone: "", message: "" });
     } catch {
       setStatus("error");
-      setFeedback("Could not reach the server. Please try again.");
+      setFeedback("Could not send your message. Please try again.");
     }
   };
 

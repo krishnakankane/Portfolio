@@ -1,8 +1,9 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
-import { GitBranch, GitFork, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle, Github, LogOut } from "lucide-react";
-import { useGetGithub, useGetGithubConnectStatus } from "@workspace/api-client-react";
+import { GitBranch, GitFork, Star, Users, MapPin, Building, Link as LinkIcon, RefreshCw, AlertTriangle, Github } from "lucide-react";
+import { useGetGithub } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+
+const KRISHNA_USERNAME = "krishnakankane";
 
 const LANG_COLORS: Record<string, string> = {
   TypeScript: "#3178c6",
@@ -10,9 +11,9 @@ const LANG_COLORS: Record<string, string> = {
   Python: "#3572A5",
   Go: "#00ADD8",
   Rust: "#dea584",
+  Java: "#f89820",
   C: "#555555",
   "C++": "#f34b7d",
-  Java: "#b07219",
   Ruby: "#701516",
   PHP: "#4F5D95",
   Swift: "#F05138",
@@ -76,33 +77,10 @@ function ContributionGraph({
   );
 }
 
-async function disconnectGitHub() {
-  await fetch("/api/github/connect/disconnect", { credentials: "include" });
-  window.location.reload();
-}
-
 export function GithubStats() {
-  const [inputUsername, setInputUsername] = useState("torvalds");
-  const [username, setUsername] = useState("torvalds");
-
-  const {
-    data: connectStatus,
-    isLoading: connectLoading,
-    refetch: refetchStatus,
-  } = useGetGithubConnectStatus();
-
   const { data, isLoading, isError, refetch } = useGetGithub(
-    { username: connectStatus?.connected ? undefined : username }
+    { username: KRISHNA_USERNAME }
   );
-
-  const handleConnectGitHub = () => {
-    window.location.href = "/api/github/connect/start";
-  };
-
-  const handleDisconnect = async () => {
-    await disconnectGitHub();
-    await refetchStatus();
-  };
 
   return (
     <section id="github" className="py-24 relative">
@@ -111,81 +89,32 @@ export function GithubStats() {
           <div>
             <div className="flex items-center gap-4 mb-2">
               <h2 className="text-3xl font-bold font-mono">
-                <span className="text-primary mr-2">05.</span>GitHub Identity
+                <span className="text-primary mr-2">04.</span>GitHub Activity
               </h2>
               <div className="hidden md:block h-[1px] bg-border w-32"></div>
             </div>
             <p className="text-muted-foreground">
-              Live data from GitHub's API — connect to view your own profile.
+              Live data pulled directly from the GitHub API.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            {connectLoading ? (
-              <div className="w-32 h-9 rounded-lg bg-secondary animate-pulse" />
-            ) : connectStatus?.connected ? (
-              <div className="flex items-center gap-2">
-                {connectStatus.avatar_url && (
-                  <img
-                    src={connectStatus.avatar_url}
-                    alt={connectStatus.username ?? ""}
-                    className="w-7 h-7 rounded-full border border-border"
-                  />
-                )}
-                <span className="flex items-center gap-1.5 text-xs font-mono text-primary border border-primary/30 bg-primary/10 px-3 py-1.5 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  @{connectStatus.username}
-                </span>
-                <button
-                  onClick={handleDisconnect}
-                  title="Disconnect GitHub"
-                  className="p-1.5 text-muted-foreground hover:text-foreground transition-colors rounded"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : connectStatus?.hasOAuthApp ? (
-              <button
-                onClick={handleConnectGitHub}
-                className="flex items-center gap-2 px-4 py-2 bg-foreground text-background font-semibold text-sm rounded-lg hover:bg-foreground/90 transition-colors"
-              >
-                <Github className="w-4 h-4" />
-                Connect GitHub
-              </button>
-            ) : (
-              <span className="text-xs font-mono text-muted-foreground border border-dashed border-border px-3 py-1.5 rounded-full">
-                Set GITHUB_CLIENT_ID to enable OAuth
-              </span>
-            )}
-          </div>
+          <a
+            href={`https://github.com/${KRISHNA_USERNAME}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 bg-foreground/5 text-foreground border border-border rounded-lg hover:border-primary hover:text-primary transition-all font-mono text-sm"
+          >
+            <Github className="w-4 h-4" />
+            @{KRISHNA_USERNAME}
+          </a>
         </div>
-
-        {!connectStatus?.connected && (
-          <div className="glass-panel p-4 rounded-xl mb-8 flex items-center gap-3 border-dashed">
-            <Github className="w-5 h-5 text-primary shrink-0" />
-            <input
-              type="text"
-              value={inputUsername}
-              onChange={(e) => setInputUsername(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && setUsername(inputUsername.trim() || "torvalds")}
-              placeholder="Enter any GitHub username to preview..."
-              className="flex-grow bg-transparent font-mono text-sm focus:outline-none placeholder:text-muted-foreground/50"
-            />
-            <button
-              onClick={() => setUsername(inputUsername.trim() || "torvalds")}
-              className="px-4 py-1.5 text-xs font-mono bg-primary/20 text-primary border border-primary/30 rounded hover:bg-primary/30 transition-colors shrink-0"
-            >
-              Fetch
-            </button>
-          </div>
-        )}
 
         {isError ? (
           <div className="glass-panel p-8 text-center rounded-xl border-destructive/30">
             <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-4" />
             <h3 className="text-xl font-bold mb-2">Unable to Load GitHub Data</h3>
             <p className="text-muted-foreground mb-4">
-              The GitHub API rate limit may be exceeded or the username doesn't exist.
+              The GitHub API rate limit may be temporarily exceeded. Please try again shortly.
             </p>
             <button
               onClick={() => refetch()}
@@ -305,7 +234,7 @@ export function GithubStats() {
                 <div className="flex justify-between items-end mb-4">
                   <h3 className="text-lg font-bold flex items-center gap-2">
                     <GitBranch className="w-5 h-5 text-primary" />
-                    Top Repositories
+                    Repositories
                   </h3>
                   {isLoading && (
                     <RefreshCw className="w-4 h-4 text-muted-foreground animate-spin" />
@@ -331,7 +260,7 @@ export function GithubStats() {
                 ) : data?.repos && data.repos.length > 0 ? (
                   <div className="grid sm:grid-cols-2 gap-3">
                     {data.repos
-                      .filter((r) => !r.fork)
+                      .filter((r) => !r.fork && r.name !== KRISHNA_USERNAME)
                       .slice(0, 6)
                       .map((repo) => (
                         <a

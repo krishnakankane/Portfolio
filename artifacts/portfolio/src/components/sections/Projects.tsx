@@ -3,26 +3,29 @@ import { FolderGit2, ExternalLink, Github } from "lucide-react";
 
 const projects = [
   {
-    title: "Nimbus API Gateway",
-    description: "A high-performance, lightweight API gateway written in Go. Features rate limiting, dynamic routing, circuit breaking, and detailed metrics aggregation via Prometheus.",
-    tech: ["Go", "Redis", "Prometheus", "Docker"],
-    github: "https://github.com",
+    title: "Multithreaded Web Server",
+    description: "A high-performance web server built in Java using raw socket programming and a custom thread pool. Handles concurrent HTTP requests with worker threads, demonstrating low-level networking and OS concurrency concepts.",
+    tech: ["Java", "Socket Programming", "Thread Pool", "HTTP"],
+    github: "https://github.com/krishnakankane/Webserver-Multithreading",
     demo: null,
+    tags: ["java", "multithreading", "socket-programming"],
   },
   {
-    title: "E-Commerce Microservices",
-    description: "A complete backend architecture for a fictional e-commerce platform using event-driven microservices. Handles inventory, ordering, payment processing, and user management.",
-    tech: ["Node.js", "RabbitMQ", "PostgreSQL", "Docker Swarm"],
-    github: "https://github.com",
-    demo: "https://example.com",
+    title: "Train Ticket Booking System",
+    description: "A full-featured backend for a train ticket reservation system with user authentication (sign up / log in), seat booking, and JSON-based persistent storage. Demonstrates OOP design, file handling, and backend data flow.",
+    tech: ["Java", "OOP", "JSON", "File I/O"],
+    github: "https://github.com/krishnakankane/Ticket-Booking-System",
+    demo: null,
+    tags: ["java", "oop", "json"],
   },
   {
-    title: "Real-time Analytics Engine",
-    description: "Ingests and processes high-throughput event streams via WebSockets. Aggregates data in memory and persists to time-series databases for dashboard querying.",
-    tech: ["TypeScript", "Express", "TimescaleDB", "WebSockets"],
-    github: "https://github.com",
-    demo: "https://example.com",
-  }
+    title: "Fintrack AI",
+    description: "An AI-powered personal finance tracker that helps users manage expenses, visualize spending patterns, and receive smart budget recommendations — built to explore the intersection of AI and practical financial tooling.",
+    tech: ["AI", "Finance", "Data Analysis"],
+    github: "https://github.com/krishnakankane/Fintrack-Ai",
+    demo: null,
+    tags: ["ai", "finance"],
+  },
 ];
 
 export function Projects() {
@@ -42,7 +45,7 @@ export function Projects() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map((project, i) => (
-              <motion.div 
+              <motion.div
                 key={project.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -54,23 +57,23 @@ export function Projects() {
                   <FolderGit2 className="w-10 h-10 text-primary" />
                   <div className="flex gap-4">
                     {project.github && (
-                      <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                      <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" title="View on GitHub">
                         <Github className="w-5 h-5" />
                       </a>
                     )}
                     {project.demo && (
-                      <a href={project.demo} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                      <a href={project.demo} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" title="Live Demo">
                         <ExternalLink className="w-5 h-5" />
                       </a>
                     )}
                   </div>
                 </div>
-                
-                <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">{project.title}</h3>
+
+                <h3 className="text-xl font-bold mb-3">{project.title}</h3>
                 <p className="text-muted-foreground text-sm flex-grow mb-6 leading-relaxed">
                   {project.description}
                 </p>
-                
+
                 <ul className="flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-primary/80 mt-auto">
                   {project.tech.map(t => (
                     <li key={t}>{t}</li>

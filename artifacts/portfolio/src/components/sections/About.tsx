@@ -19,13 +19,13 @@ export function About() {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-12 items-start">
             <div className="md:col-span-3 space-y-6 text-muted-foreground leading-relaxed text-lg">
               <p>
-                Hello! I'm Krishna, a software engineer who enjoys building things that live on the internet's invisible infrastructure. My interest in backend development started when I realized I was more fascinated by how databases worked than how to center a div.
+                Hello! I'm Krishna, an engineering student and full stack developer who enjoys building things that live on the internet — from pixel-perfect UIs to the APIs and infrastructure powering them behind the scenes.
               </p>
               <p>
-                Fast-forward to today, and I've had the privilege of building high-performance APIs for enterprise applications, designing real-time data pipelines, and architecting scalable microservices deployed on Kubernetes.
+                I work across the entire stack: crafting responsive frontends with HTML, CSS, and JavaScript, building backend systems in Java and Spring Boot, and exploring cloud-native architectures with AWS and microservices patterns.
               </p>
               <p>
-                My main focus these days is building accessible, inclusive, and exceptionally performant distributed systems at scale.
+                I'm passionate about writing clean, efficient code, solving real-world problems, and always picking up new technologies along the way.
               </p>
 
               <div className="glass-panel p-6 rounded-xl hover:border-primary/50 transition-colors">
@@ -42,11 +42,11 @@ export function About() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">❯</span>
-                    <span>Monitoring and logs are features, not afterthoughts.</span>
+                    <span>The best UI is one users never have to think about.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-primary mt-1">❯</span>
-                    <span>Always sanitize inputs. Little Bobby Tables taught us well.</span>
+                    <span>Always be learning — the stack changes, curiosity doesn't.</span>
                   </li>
                 </ul>
               </div>
@@ -70,7 +70,7 @@ export function About() {
                   <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4">
                     <p className="font-mono text-sm text-primary font-bold">Krishna Kankane</p>
-                    <p className="font-mono text-xs text-muted-foreground">Backend Engineer</p>
+                    <p className="font-mono text-xs text-muted-foreground">Full Stack Developer</p>
                   </div>
                 </div>
                 <div className="absolute -bottom-3 -right-3 w-full h-full rounded-2xl border-2 border-primary/20 -z-10 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />

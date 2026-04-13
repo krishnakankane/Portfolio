@@ -26,11 +26,11 @@ export function Hero() {
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
                 Hi, I'm <span className="text-foreground">Krishna</span>.
                 <br />
-                <span className="text-muted-foreground">Backend</span> <span className="text-primary text-glow">Engineer</span>
+                <span className="text-muted-foreground">Full Stack</span> <span className="text-primary text-glow">Developer</span>
               </h1>
               
               <p className="text-lg sm:text-xl text-muted-foreground max-w-lg leading-relaxed">
-                I design and build robust APIs, scalable microservices, and efficient database architectures that power modern web applications.
+                I build end-to-end web applications — from responsive frontends and robust APIs to scalable microservices and cloud infrastructure.
               </p>
             </div>
 
@@ -72,8 +72,8 @@ export function Hero() {
 
 <span className="text-purple-400">const</span> <span className="text-blue-400">developer</span> = { '{' }
   name: <span className="text-green-400">'Krishna Kankane'</span>,
-  role: <span className="text-green-400">'Backend Engineer'</span>,
-  focus: [<span className="text-green-400">'APIs'</span>, <span className="text-green-400">'Microservices'</span>, <span className="text-green-400">'Performance'</span>],
+  role: <span className="text-green-400">'Full Stack Developer'</span>,
+  focus: [<span className="text-green-400">'Frontend'</span>, <span className="text-green-400">'Backend'</span>, <span className="text-green-400">'Cloud'</span>],
   caffeineLevel: <span className="text-orange-400">100</span>,
 { '}' };
 
